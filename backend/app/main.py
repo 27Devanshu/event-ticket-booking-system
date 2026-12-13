@@ -1,13 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import engine, Base
+from .routers import auth, events
 
-# Create database tables on startup
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Event Ticket Booking System")
 
-# Allow React frontend (Vite default port 5173) to call the API
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -15,6 +14,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth.router)
+app.include_router(events.router)
 
 
 @app.get("/health")
